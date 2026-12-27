@@ -40,7 +40,7 @@ tokio = { workspace = true, features = ["test-util", "rt-multi-thread"] }
 # Markdown parsing for the agent-chrome flagship example (slice 8). App-land
 # rendering: markdown → spans lives in the example, not the framework, so the
 # framework's dependency budget is untouched (`docs/design/slice8-agent-chrome.md`).
-pulldown-cmark = { version = "0.12", default-features = false }
+pulldown-cmark = { version = "0.13", default-features = false }
 # Benchmark harness (Arc 2B): the full declared-frame benches live here.
 criterion = { workspace = true }
 # Instruction-count budgets for CI (Arc 4 item 4). iai-callgrind drives valgrind,
