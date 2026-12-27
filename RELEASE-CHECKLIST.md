@@ -4,21 +4,16 @@ rabbitui is pre-0.1: everything may still change (see `BREAKING-CHANGES.md`).
 This file is the gate list for the first published release — what must be true
 before `cargo publish`, each item a checkbox with its status marked _honestly_ as
 of the last docs pass (slice 9). An unchecked box is a real blocker, not
-aspirational; the two hard blockers are called out under "Known blockers" below.
+aspirational; the hard blocker is called out under "Known blockers" below.
 
 Legend: `[x]` done · `[ ]` not yet · `[~]` partial (detail inline).
 
 ## Known blockers
 
-These gate 0.1 and are outside the scope of the docs pass that produced this
-list. They are stated first so the release owner sees them without reading the
+This gates 0.1 and is outside the scope of the docs pass that produced this
+list. It is stated first so the release owner sees it without reading the
 whole checklist.
 
-- **qwertty is a path dependency.** The workspace depends on `qwertty` by
-  filesystem path (`../../../qwertty`) with no version, which cannot be published
-  to crates.io. This unblocks only when qwertty publishes (or is pinned to a git
-  revision as an interim); see `docs/adr/0012-terminal-substrate.md`. Blocked on
-  upstream.
 - **The positioning decision is undecided.** Whether rabbitui ships under the
   reserved `ratatui-*` names is deferred to the author by design
   (`docs/adr/0014-positioning.md`, ADR 0014). The crate names cannot be finalized
@@ -70,10 +65,8 @@ whole checklist.
 
 ## Dependencies
 
-- [ ] No path dependencies remain in the published graph. **Blocked**: `qwertty`
-      is a bare path dep (see Known blockers). The internal rabbitui crates carry
-      both `path` and `version`, so they resolve correctly once published; only
-      `qwertty` blocks.
+- [x] No path-only dependencies remain in the published graph. The internal rabbitui
+      crates carry both `path` and `version`, so they resolve once published.
 - [x] Every dependency uses `default-features = false` where the default features
       are not needed (tokio, ratatui, toml, rustix, futures-core all trimmed).
 
@@ -97,5 +90,5 @@ whole checklist.
 
 - [ ] `cargo publish --dry-run` succeeds for each crate in dependency order
       (`core`, then `widgets`/`testing`/`ratatui`, then `rabbitui`). Blocked until
-      the path-dep and metadata items above clear.
+      the metadata items above clear.
 - [ ] Git tag `v0.1.0` created and `BREAKING-CHANGES.md` opens a `0.1.0` section.

@@ -1,10 +1,3 @@
-# CI scaffolding. NOTE: the published tree has the crate workspace at the repo
-# root, but the root Cargo.toml keeps a local jj-layout path dependency on
-# qwertty at `../../../qwertty/work/default` (see docs/adr/0012-terminal-substrate.md
-# and RELEASE-CHECKLIST.md) so local `work/*` workspaces build unchanged. Until
-# qwertty publishes to crates.io, CI clones it into exactly that expected
-# location so the path dependency resolves. If the clone is unavailable this
-# workflow fails visibly — that is the checklist item, not a CI bug.
 name: CI
 
 on:
@@ -23,10 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Clone qwertty to the path-dependency location
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/../../../qwertty/work"
-          git clone --depth 1 https://github.com/joshka/qwertty "$GITHUB_WORKSPACE/../../../qwertty/work/default"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -38,7 +27,7 @@ jobs:
         # conformance/ has an empty [workspace] table (see conformance/Cargo.toml
         # + README.md → "Wiring into the workspace"), so it is NOT a member of the
         # root workspace and `cargo test --workspace` above does not reach it. It is
-        # self-contained (only vt100, no qwertty path dep), so it runs on its own.
+        # self-contained (only vt100), so it runs on its own.
         run: cargo test
         working-directory: ${{ env.WORKSPACE }}/conformance
 
@@ -54,10 +43,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Clone qwertty to the path-dependency location
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/../../../qwertty/work"
-          git clone --depth 1 https://github.com/joshka/qwertty "$GITHUB_WORKSPACE/../../../qwertty/work/default"
       - uses: dtolnay/rust-toolchain@1.88.0
       - uses: Swatinem/rust-cache@v2
         with:
@@ -78,10 +63,6 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
-      - name: Clone qwertty to the path-dependency location
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/../../../qwertty/work"
-          git clone --depth 1 https://github.com/joshka/qwertty "$GITHUB_WORKSPACE/../../../qwertty/work/default"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -108,10 +89,6 @@ jobs:
     continue-on-error: ${{ matrix.toolchain == 'beta' }}
     steps:
       - uses: actions/checkout@v4
-      - name: Clone qwertty to the path-dependency location
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/../../../qwertty/work"
-          git clone --depth 1 https://github.com/joshka/qwertty "$GITHUB_WORKSPACE/../../../qwertty/work/default"
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: ${{ matrix.toolchain }}
@@ -131,13 +108,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Clone qwertty to the path-dependency location
-        # `cargo fmt --all` runs `cargo metadata`, which must resolve the qwertty
-        # path dependency to enumerate workspace members — so this job needs the
-        # clone too, even though formatting itself does not build qwertty.
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/../../../qwertty/work"
-          git clone --depth 1 https://github.com/joshka/qwertty "$GITHUB_WORKSPACE/../../../qwertty/work/default"
       - uses: dtolnay/rust-toolchain@nightly
         with:
           components: rustfmt
@@ -149,10 +119,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Clone qwertty to the path-dependency location
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/../../../qwertty/work"
-          git clone --depth 1 https://github.com/joshka/qwertty "$GITHUB_WORKSPACE/../../../qwertty/work/default"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:

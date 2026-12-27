@@ -1,21 +1,9 @@
 # Release automation — tag-driven (docs/plans/arc5-field.md item 7(c)).
 #
-# ┌─────────────────────────────────────────────────────────────────────────┐
-# │ BLOCKED / GUARDED: this workflow is DRY-RUN ONLY and cannot publish yet.  │
-# │                                                                          │
-# │ The facade crate `rabbitui` depends on `qwertty` as a PATH dependency    │
-# │ (see the root Cargo.toml [workspace.dependencies] and                    │
-# │ docs/adr/0012-terminal-substrate.md). `cargo publish` REJECTS a crate    │
-# │ whose dependency is only a path dep with no registry version, so a real  │
-# │ publish of `rabbitui` (and transitively anything that must resolve it)   │
-# │ is impossible until qwertty ships to crates.io and the manifest switches │
-# │ qwertty to a versioned dependency.                                       │
-# │                                                                          │
-# │ Until then every step here runs `cargo publish --dry-run` and the        │
-# │ `publish` guard below hard-fails if someone flips DRY_RUN off. Do NOT    │
-# │ remove the guard until qwertty is a published version dep. See           │
-# │ RELEASE-CHECKLIST.md.                                                     │
-# └─────────────────────────────────────────────────────────────────────────┘
+# GUARDED: this workflow is DRY-RUN ONLY. The crate names wait on the positioning
+# decision (docs/adr/0014-positioning.md), so nothing can be published for real yet.
+# The `publish` guard below hard-fails if someone flips DRY_RUN off. See
+# RELEASE-CHECKLIST.md.
 #
 # Trigger: pushing a version tag (e.g. `v0.1.0`). The full CI gate (fmt, clippy,
 # test, doc, msrv) still runs on the pushed commit via ci.yml; this workflow
@@ -33,7 +21,7 @@ env:
   # The workspace is at the repo root in a fresh checkout (the local `work/default`
   # jj workspace path does not exist here).
   WORKSPACE: .
-  # GUARD: keep this "true". A real publish is blocked on qwertty (see header).
+  # GUARD: keep this "true". A real publish waits on the crate names (see header).
   DRY_RUN: "true"
 
 jobs:
@@ -43,10 +31,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Clone qwertty to the path-dependency location
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/../../../qwertty/work"
-          git clone --depth 1 https://github.com/joshka/qwertty "$GITHUB_WORKSPACE/../../../qwertty/work/default"
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -73,23 +57,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Clone qwertty to the path-dependency location
-        run: |
-          mkdir -p "$GITHUB_WORKSPACE/../../../qwertty/work"
-          git clone --depth 1 https://github.com/joshka/qwertty "$GITHUB_WORKSPACE/../../../qwertty/work/default"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: ${{ env.WORKSPACE }}
 
-      - name: GUARD — refuse a real publish while blocked on qwertty
-        # Hard-stop if someone flips DRY_RUN off before qwertty is a published
-        # version dep. Delete this step (and set DRY_RUN=false) only when the root
-        # Cargo.toml's qwertty dependency carries a crates.io version.
+      - name: GUARD — refuse a real publish until the crate names are decided
+        # Delete this step (and set DRY_RUN=false) once ADR 0014 is decided.
         run: |
           if [ "${DRY_RUN}" != "true" ]; then
-            echo "::error::Real publish is blocked: rabbitui still depends on qwertty as a path dependency."
-            echo "::error::Switch qwertty to a versioned crates.io dependency in Cargo.toml first. See RELEASE-CHECKLIST.md."
+            echo "::error::Real publish is blocked: the crate names are not decided (docs/adr/0014-positioning.md)."
+            echo "::error::See RELEASE-CHECKLIST.md."
             exit 1
           fi
 
@@ -113,9 +91,6 @@ jobs:
       - name: Dry-run publish rabbitui-agent
         run: cargo publish --dry-run -p rabbitui-agent --allow-dirty
         working-directory: ${{ env.WORKSPACE }}
-      - name: Dry-run publish rabbitui (facade) — BLOCKED on qwertty
-        # This one CANNOT publish for real until qwertty is a versioned dep: the
-        # facade's qwertty path dependency has no registry version. Dry-run only;
-        # expected to stay dry-run the longest. Left non-fatal-note in the log.
+      - name: Dry-run publish rabbitui (facade)
         run: cargo publish --dry-run -p rabbitui --allow-dirty
         working-directory: ${{ env.WORKSPACE }}
