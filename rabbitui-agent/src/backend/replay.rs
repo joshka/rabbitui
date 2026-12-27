@@ -107,7 +107,6 @@ impl Backend for ReplayBackend {
 
 /// Boxes one turn's events into an [`EventStream`] — the building block both the
 /// replay backend and the demo backend hand to [`Backend::send`].
-#[must_use]
 pub fn stream_turn(events: Vec<StreamEvent>, delay: Option<Duration>) -> EventStream {
     Box::pin(ReplayStream::new(events, delay))
 }

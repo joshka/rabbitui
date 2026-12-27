@@ -137,10 +137,15 @@ dependencies = [
 
 [[package]]
 name = "qwertty"
-version = "0.1.2"
+version = "0.1.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5f74f6ff66f377821e9800226391eb9962a7ed3b6f2e66c091777a0519b4b277"
 dependencies = [
  "rustix",
  "tokio",
+ "unicode-segmentation",
+ "unicode-width",
+ "windows-sys",
 ]
 
 [[package]]
