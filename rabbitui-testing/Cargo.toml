@@ -14,7 +14,7 @@ rabbitui-core.workspace = true
 # terminal would show — the layer that catches framing/clear/cursor bugs buffer
 # equality cannot. A regular dependency of the testing crate; it never enters
 # core, widgets, or the facade.
-vt100 = "0.16"
+vt100 = "0.18"
 
 [dev-dependencies]
 rabbitui-widgets.workspace = true

@@ -24,7 +24,7 @@ publish = false
 # The same terminal-emulator model the escape-level harness already uses
 # (rabbitui-testing, ADR 0009 layer 3). Pinned to the workspace's 0.16 so the
 # headless column here means exactly what the in-crate vt100 tests mean.
-vt100 = "0.16"
+vt100 = "0.18"
 
 [lints.rust]
 missing_docs = "warn"
