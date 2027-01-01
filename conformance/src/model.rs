@@ -6,6 +6,8 @@
 //! layer 3) — the conformance harness grows from that harness in spirit — but kept
 //! self-contained here so `conformance/` builds on its own.
 
+use std::num::NonZeroU16;
+
 /// A `cols`-by-`rows` emulated terminal screen with generous scrollback.
 pub struct Model {
     parser: vt100::Parser,
@@ -19,9 +21,17 @@ impl Model {
     const SCROLLBACK: usize = 1000;
 
     /// Creates a `cols`-by-`rows` model.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `cols` or `rows` is zero.
     #[must_use]
     pub fn new(rows: u16, cols: u16) -> Self {
-        let parser = vt100::Parser::new(rows, cols, Self::SCROLLBACK);
+        let parser = vt100::Parser::new(
+            NonZeroU16::new(rows).expect("rows must not be zero"),
+            NonZeroU16::new(cols).expect("cols must not be zero"),
+            Self::SCROLLBACK,
+        );
         Self { parser, rows, cols }
     }
 
