@@ -32,6 +32,8 @@
 //! assert_eq!(screen.cursor(), (0, 5));
 //! ```
 
+use std::num::NonZeroU16;
+
 /// A thin, honest wrapper over [`vt100::Parser`] for escape-level assertions.
 ///
 /// Construct with [`new`](Self::new) at a fixed size, [`feed`](Self::feed) the
@@ -63,9 +65,17 @@ impl VtScreen {
     /// let screen = VtScreen::new(20, 4);
     /// assert_eq!(screen.size(), (4, 20));
     /// ```
+    ///
+    /// # Panics
+    ///
+    /// Panics if `cols` or `rows` is zero.
     #[must_use]
     pub fn new(cols: u16, rows: u16) -> Self {
-        let parser = vt100::Parser::new(rows, cols, Self::SCROLLBACK);
+        let parser = vt100::Parser::new(
+            NonZeroU16::new(rows).expect("rows must not be zero"),
+            NonZeroU16::new(cols).expect("cols must not be zero"),
+            Self::SCROLLBACK,
+        );
         Self { parser, rows, cols }
     }
 
