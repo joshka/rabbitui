@@ -33,7 +33,7 @@ jobs:
   iai-callgrind:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install valgrind
         run: sudo apt-get update && sudo apt-get install -y valgrind
       - uses: dtolnay/rust-toolchain@stable
